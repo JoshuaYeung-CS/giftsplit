@@ -68,12 +68,38 @@ test('fewer than 3 people is refused', () => {
 
 test('every valid draw of 4 people shows up (no hidden bias to zero)', () => {
   const names = ['A', 'B', 'C', 'D'];
-  const seen = new Set();
+  const all = new Set();
+  const noSwap = new Set();
   for (let seed = 1; seed <= 2000; seed++) {
-    const res = G.drawSecretSanta(names, [], { rand: G.seededRandom(seed) });
-    seen.add(res.pairs.map((p) => p.receiver).join(''));
+    all.add(G.drawSecretSanta(names, [], { rand: G.seededRandom(seed), avoidSwaps: false }).pairs.map((p) => p.receiver).join(''));
+    noSwap.add(G.drawSecretSanta(names, [], { rand: G.seededRandom(seed) }).pairs.map((p) => p.receiver).join(''));
   }
-  assert.equal(seen.size, 9, 'there are 9 derangements of 4 items');
+  assert.equal(all.size, 9, 'there are 9 derangements of 4 items');
+  assert.equal(noSwap.size, 6, 'and 6 of them have no two-person swap');
+});
+
+function hasSwap(pairs) {
+  const to = new Map(pairs.map((p) => [p.giver, p.receiver]));
+  return pairs.some((p) => to.get(p.receiver) === p.giver);
+}
+
+test('draws avoid two-person swaps by default when possible', () => {
+  const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  for (let seed = 1; seed <= 300; seed++) {
+    const res = G.drawSecretSanta(names, [['A', 'B']], { rand: G.seededRandom(seed) });
+    assert.ok(res.ok && res.noSwaps);
+    assert.ok(!hasSwap(res.pairs));
+  }
+});
+
+test('swap avoidance is dropped, not fatal, when exclusions force a swap', () => {
+  // A and B can only give to each other.
+  const names = ['A', 'B', 'C', 'D'];
+  const ex = [['A', 'C'], ['A', 'D'], ['B', 'C'], ['B', 'D']];
+  const res = G.drawSecretSanta(names, ex, { rand: G.seededRandom(7) });
+  assert.ok(res.ok);
+  checkDraw(names, ex, res.pairs);
+  assert.equal(res.noSwaps, false);
 });
 
 test('cleanNames trims, rejects duplicates case-insensitively', () => {

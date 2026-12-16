@@ -108,12 +108,26 @@
     // First try plain rejection sampling: shuffle until the permutation
     // respects every rule. Every valid draw is equally likely this way, and
     // without heavy exclusions about 1 in 3 shuffles succeeds.
-    for (var attempt = 0; attempt < 500; attempt++) {
-      var perm = shuffle(range(n), rand);
-      var good = true;
-      for (i = 0; i < n && good; i++) if (!allowed[i][perm[i]]) good = false;
-      if (good) {
-        return { ok: true, pairs: names.map(function (name, g) { return { giver: name, receiver: names[perm[g]] }; }) };
+    // With 4+ people we also try to avoid two people simply swapping gifts
+    // (A gives to B and B gives to A), which makes guessing too easy. If the
+    // exclusions make that hard, we drop this nicety rather than fail.
+    var avoidSwaps = options.avoidSwaps !== false && n >= 4;
+    var passes = avoidSwaps ? [true, false] : [false];
+    for (var pass = 0; pass < passes.length; pass++) {
+      for (var attempt = 0; attempt < 600; attempt++) {
+        var perm = shuffle(range(n), rand);
+        var good = true;
+        for (i = 0; i < n && good; i++) {
+          if (!allowed[i][perm[i]]) good = false;
+          else if (passes[pass] && perm[perm[i]] === i) good = false;
+        }
+        if (good) {
+          return {
+            ok: true,
+            noSwaps: passes[pass],
+            pairs: names.map(function (name, g) { return { giver: name, receiver: names[perm[g]] }; })
+          };
+        }
       }
     }
 
