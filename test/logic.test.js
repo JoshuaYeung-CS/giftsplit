@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const G = require('../js/logic.js');
+const hasSwap = G.hasSwap;
 
 function checkDraw(names, exclusions, pairs) {
   assert.equal(pairs.length, names.length);
@@ -52,6 +53,7 @@ test('tight exclusions use the matching fallback and still succeed', () => {
     const res = G.drawSecretSanta(names, ex, { rand: G.seededRandom(seed) });
     assert.ok(res.ok, res.reason);
     checkDraw(names, ex, res.pairs);
+    assert.equal(res.noSwaps, !hasSwap(res.pairs), 'noSwaps flag matches the actual pairs');
   }
 });
 
@@ -78,10 +80,6 @@ test('every valid draw of 4 people shows up (no hidden bias to zero)', () => {
   assert.equal(noSwap.size, 6, 'and 6 of them have no two-person swap');
 });
 
-function hasSwap(pairs) {
-  const to = new Map(pairs.map((p) => [p.giver, p.receiver]));
-  return pairs.some((p) => to.get(p.receiver) === p.giver);
-}
 
 test('draws avoid two-person swaps by default when possible', () => {
   const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
@@ -100,6 +98,7 @@ test('swap avoidance is dropped, not fatal, when exclusions force a swap', () =>
   assert.ok(res.ok);
   checkDraw(names, ex, res.pairs);
   assert.equal(res.noSwaps, false);
+  assert.ok(hasSwap(res.pairs));
 });
 
 test('cleanNames trims, rejects duplicates case-insensitively', () => {

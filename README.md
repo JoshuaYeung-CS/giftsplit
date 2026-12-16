@@ -8,7 +8,7 @@ GiftSplit does the two jobs that come up every December:
 
 1. **Secret Santa draw.** Type the names, keep couples or housemates apart, and get one private link
    per person. Each link shows only that person who they are buying for, behind a tap-to-reveal button.
-   Nobody draws themselves, and with four or more people no two people just swap gifts with each other.
+   Nobody draws themselves, and with four or more people no two people just swap gifts with each other (when the exclusions allow it).
    The organizer never sees the full list, and no emails are sent.
 2. **Group gift splitter.** Log who paid for the gift, the dinner or the wrapping paper, and who each
    cost is shared between. GiftSplit works out the **fewest payments** that settle everyone, then
@@ -16,12 +16,12 @@ GiftSplit does the two jobs that come up every December:
 
 ## Why it is different
 
-- **Zero accounts.** Other Secret Santa sites want everyone's email address. GiftSplit puts the
+- **Zero accounts.** Many Secret Santa sites want everyone's email address. GiftSplit puts the
   assignment inside the link itself, so you can send it however your group already talks.
 - **Nothing leaves your device.** No backend, no analytics, no third-party scripts or fonts. Data lives
   in the URL fragment (the part after `#`, which browsers never send to a server) and in your own
   browser storage.
-- **Really the fewest payments.** Most bill splitters match the biggest debtor with the biggest
+- **Really the fewest payments.** Many bill splitters match the biggest debtor with the biggest
   creditor, which can take one payment too many. GiftSplit looks for groups of people who can square
   up among themselves first, so it finds the true minimum for groups of up to 14 people with a balance
   (larger groups fall back to the usual method, which never needs more payments than one fewer than the number of people).

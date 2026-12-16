@@ -122,11 +122,7 @@
           else if (passes[pass] && perm[perm[i]] === i) good = false;
         }
         if (good) {
-          return {
-            ok: true,
-            noSwaps: passes[pass],
-            pairs: names.map(function (name, g) { return { giver: name, receiver: names[perm[g]] }; })
-          };
+          return withSwapFlag(names.map(function (name, g) { return { giver: name, receiver: names[perm[g]] }; }));
         }
       }
     }
@@ -163,8 +159,18 @@
 
     var receiverOf = new Array(n);
     for (var r = 0; r < n; r++) receiverOf[matchOfReceiver[r]] = r;
-    var pairs = names.map(function (name, g) { return { giver: name, receiver: names[receiverOf[g]] }; });
-    return { ok: true, pairs: pairs };
+    return withSwapFlag(names.map(function (name, g) { return { giver: name, receiver: names[receiverOf[g]] }; }));
+  }
+
+  function withSwapFlag(pairs) {
+    return { ok: true, noSwaps: !hasSwap(pairs), pairs: pairs };
+  }
+
+  // True if any two people drew each other (A gives to B and B gives to A).
+  function hasSwap(pairs) {
+    var to = Object.create(null);
+    pairs.forEach(function (p) { to[nameKey(p.giver)] = nameKey(p.receiver); });
+    return pairs.some(function (p) { return to[nameKey(p.receiver)] === nameKey(p.giver); });
   }
 
   function range(n) {
@@ -386,6 +392,7 @@
     cleanNames: cleanNames,
     nameKey: nameKey,
     drawSecretSanta: drawSecretSanta,
+    hasSwap: hasSwap,
     parseCents: parseCents,
     computeBalances: computeBalances,
     settleUp: settleUp,

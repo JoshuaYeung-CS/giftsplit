@@ -203,7 +203,7 @@
     santa.sent = {};
     santa.drawnAt = Date.now();
     santa.drawNote = res.pairs.length >= 4
-      ? (res.noSwaps ? 'Nobody drew themselves, and no two people simply swap gifts.' : 'Nobody drew themselves. Your exclusions meant some pairs had to swap gifts with each other.')
+      ? (res.noSwaps ? 'Nobody drew themselves, and no two people simply swap gifts.' : 'Nobody drew themselves. With these exclusions, some people drew each other.')
       : 'Nobody drew themselves.';
     saveSanta();
     renderLinks();
