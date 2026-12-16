@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GiftSplit: Secret Santa draw and group gift splitter</title>
+  <meta name="description" content="Draw a Secret Santa with private reveal links and split a group gift or dinner with the fewest payments. No accounts, no sign-up, nothing stored on a server.">
+  <meta name="theme-color" content="#1f5135">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="GiftSplit">
+  <meta property="og:description" content="Secret Santa draw with private links, plus a gift and dinner splitter. No accounts.">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#/santa" aria-label="GiftSplit home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="12" width="24" height="16" rx="3" fill="currentColor" opacity=".9"/><rect x="2" y="8" width="28" height="6" rx="2" fill="currentColor"/><rect x="14" y="8" width="4" height="20" fill="var(--gold)"/><path d="M16 8c-3-6-9-5-8-1 1 3 8 1 8 1zm0 0c3-6 9-5 8-1-1 3-8 1-8 1z" fill="var(--gold)"/></svg>
+        <span>GiftSplit</span>
+      </a>
+      <nav class="tabs" aria-label="Tools">
+        <a href="#/santa" data-tab="santa">Secret Santa</a>
+        <a href="#/split" data-tab="split">Split a gift</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+
+    <!-- ============ SECRET SANTA ============ -->
+    <section id="view-santa" class="view" aria-labelledby="santa-title" hidden>
+      <div class="intro">
+        <h1 id="santa-title">Secret Santa, drawn in seconds</h1>
+        <p>Type the names, keep couples apart, and send everyone their own private link. Nobody signs up, and even you won't see who got whom.</p>
+      </div>
+
+      <form id="santa-form" class="card" novalidate>
+        <h2 class="card-title"><span class="step">1</span> Who's in?</h2>
+        <label for="santa-names">Names, one per line</label>
+        <textarea id="santa-names" rows="6" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ava&#10;Ben&#10;Chloé&#10;Dev" aria-describedby="santa-names-hint"></textarea>
+        <p id="santa-names-hint" class="hint"><span id="santa-count">0 people</span>. You need at least 3.</p>
+
+        <details id="santa-ex-box" class="sub">
+          <summary>Keep some people apart <span class="muted">(optional)</span></summary>
+          <p class="hint">Couples or housemates who already buy for each other. Each pair is kept apart both ways.</p>
+          <div class="row ex-row">
+            <label class="sr-only" for="ex-a">First person</label>
+            <select id="ex-a"></select>
+            <span aria-hidden="true">and</span>
+            <label class="sr-only" for="ex-b">Second person</label>
+            <select id="ex-b"></select>
+            <button type="button" id="ex-add" class="btn btn-ghost">Add pair</button>
+          </div>
+          <ul id="ex-list" class="pill-list" aria-label="Pairs kept apart"></ul>
+        </details>
+
+        <h2 class="card-title"><span class="step">2</span> The details <span class="muted">(optional)</span></h2>
+        <div class="grid-2">
+          <div>
+            <label for="santa-event">Event name</label>
+            <input id="santa-event" type="text" maxlength="60" placeholder="Office gift swap">
+          </div>
+          <div>
+            <label for="santa-budget">Budget</label>
+            <input id="santa-budget" type="text" maxlength="20" placeholder="$25">
+          </div>
+          <div>
+            <label for="santa-date">Exchange date</label>
+            <input id="santa-date" type="date">
+          </div>
+          <div>
+            <label for="santa-note">Note for everyone</label>
+            <input id="santa-note" type="text" maxlength="120" placeholder="Wrap it, bring it Friday">
+          </div>
+        </div>
+
+        <p id="santa-error" class="error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-big">Draw names</button>
+      </form>
+
+      <section id="santa-results" class="card" aria-labelledby="results-title" hidden>
+        <h2 id="results-title" class="card-title"><span class="step">3</span> Send each person their link</h2>
+        <p>Each link shows one person who they're buying for. Send it to them in your group chat or by text. <strong>Don't open other people's links</strong> or you'll spoil it for yourself.</p>
+        <ul id="link-list" class="link-list"></ul>
+        <div class="row actions">
+          <button type="button" id="copy-all" class="btn btn-ghost">Copy all links</button>
+          <button type="button" id="redraw" class="btn btn-ghost">Draw again</button>
+          <button type="button" id="santa-reset" class="btn btn-link">Start over</button>
+        </div>
+        <p class="hint" id="draw-note"></p>
+        <p class="hint">Drawing again makes new links, so the old ones stop matching. Send the new ones to everyone.</p>
+      </section>
+    </section>
+
+    <!-- ============ REVEAL ============ -->
+    <section id="view-reveal" class="view" aria-labelledby="reveal-title" hidden>
+      <div class="card reveal-card">
+        <p class="eyebrow" id="reveal-event"></p>
+        <h1 id="reveal-title">Hi <span id="reveal-giver"></span>!</h1>
+        <p id="reveal-lead">You've been drawn as a Secret Santa. Make sure nobody is looking over your shoulder.</p>
+        <button type="button" id="reveal-btn" class="btn btn-primary btn-big">Show me who I'm buying for</button>
+        <div id="reveal-answer" class="reveal-answer" hidden>
+          <p class="muted">You're buying a gift for</p>
+          <p class="reveal-name" id="reveal-receiver" tabindex="-1"></p>
+          <ul class="reveal-facts" id="reveal-facts"></ul>
+          <button type="button" id="reveal-hide" class="btn btn-ghost">Hide it again</button>
+        </div>
+      </div>
+      <p class="center small"><a href="#/santa">Run your own Secret Santa</a> · <a href="#/split">Split a group gift</a></p>
+    </section>
+
+    <!-- ============ BAD LINK ============ -->
+    <section id="view-bad" class="view" aria-labelledby="bad-title" hidden>
+      <div class="card">
+        <h1 id="bad-title">This link looks broken</h1>
+        <p>Part of it may have been cut off when it was copied. Ask whoever sent it to copy it again, all the way to the end.</p>
+        <p><a class="btn btn-primary" href="#/santa">Go to GiftSplit</a></p>
+      </div>
+    </section>
+
+    <!-- ============ SPLITTER ============ -->
+    <section id="view-split" class="view" aria-labelledby="split-title" hidden>
+      <div class="intro">
+        <h1 id="split-title">Split a group gift, square up fast</h1>
+        <p>Log who paid for what. GiftSplit works out the fewest payments to settle everyone, and you can share the whole thing as one link.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><span class="step">1</span> People</h2>
+        <form id="person-form" class="row" novalidate>
+          <label class="sr-only" for="person-name">Add a person</label>
+          <input id="person-name" type="text" maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Add a name">
+          <button type="submit" class="btn btn-ghost">Add</button>
+        </form>
+        <ul id="people-list" class="pill-list" aria-label="People"></ul>
+        <p id="person-error" class="error" role="alert" hidden></p>
+      </div>
+
+      <form id="expense-form" class="card" novalidate>
+        <h2 class="card-title"><span class="step">2</span> Add what was paid</h2>
+        <div class="grid-2">
+          <div>
+            <label for="exp-what">What for</label>
+            <input id="exp-what" type="text" maxlength="60" placeholder="Gift for Mum">
+          </div>
+          <div>
+            <label for="exp-amount">Amount</label>
+            <div class="money-input">
+              <select id="currency" aria-label="Currency">
+                <option value="USD">$</option>
+                <option value="EUR">€</option>
+                <option value="GBP">£</option>
+                <option value="CAD">CA$</option>
+                <option value="AUD">A$</option>
+                <option value="INR">₹</option>
+                <option value="JPY">¥</option>
+              </select>
+              <input id="exp-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="60.00">
+            </div>
+          </div>
+          <div>
+            <label for="exp-payer">Paid by</label>
+            <select id="exp-payer"></select>
+          </div>
+        </div>
+        <fieldset class="split-among">
+          <legend>Split between</legend>
+          <div id="exp-split" class="check-grid"></div>
+        </fieldset>
+        <p id="expense-error" class="error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary">Add expense</button>
+      </form>
+
+      <section class="card" aria-labelledby="expenses-title">
+        <h2 id="expenses-title" class="card-title"><span class="step">3</span> Who owes whom</h2>
+        <ul id="expense-list" class="expense-list" aria-label="Expenses"></ul>
+        <p id="expense-empty" class="muted">No expenses yet. Add people, then add what each person paid.</p>
+        <div id="settle" aria-live="polite"></div>
+        <div class="row actions">
+          <button type="button" id="copy-summary" class="btn btn-primary">Copy summary</button>
+          <button type="button" id="share-split" class="btn btn-ghost">Copy share link</button>
+          <button type="button" id="split-reset" class="btn btn-link">Clear all</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- manual copy fallback -->
+    <dialog id="copy-dialog" aria-labelledby="copy-dialog-title">
+      <form method="dialog">
+        <h2 id="copy-dialog-title">Copy this</h2>
+        <p class="hint">Your browser blocked automatic copying. Select the text and copy it.</p>
+        <textarea id="copy-dialog-text" rows="6" readonly></textarea>
+        <button class="btn btn-primary" value="close">Done</button>
+      </form>
+    </dialog>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>Everything stays in your browser. No accounts, no tracking, nothing stored on a server. <a href="https://github.com/" id="source-link" rel="noopener">Source code</a><!-- REPO_URL: point this at the public repo --></p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/logic.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
