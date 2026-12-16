@@ -2,7 +2,7 @@
 
 **Draw a Secret Santa and split a group gift in one free page. No accounts, no sign-up, no server.**
 
-Live: **LIVE_URL_TODO**
+Live: **https://joshuayeung-cs.github.io/giftsplit/**
 
 GiftSplit does the two jobs that come up every December:
 
