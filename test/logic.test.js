@@ -199,3 +199,9 @@ test('tampered or junk links throw instead of rendering garbage', () => {
   assert.throws(() => G.decodeReveal('1AAAA'));
   assert.throws(() => G.decodeState('1%%%'));
 });
+
+test('splitNames accepts lines, commas and semicolons', () => {
+  assert.deepEqual(G.cleanNames(G.splitNames('Ava, Ben,Chloé\nDev; Eli\n\n')).names, ['Ava', 'Ben', 'Chloé', 'Dev', 'Eli']);
+  assert.deepEqual(G.splitNames(''), ['']);
+  assert.deepEqual(G.cleanNames(G.splitNames(null)).names, []);
+});

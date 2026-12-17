@@ -122,7 +122,7 @@
   function saveSanta() { store.set(SANTA_KEY, santa); }
 
   function currentNames() {
-    return G.cleanNames($('santa-names').value.split('\n')).names;
+    return G.cleanNames(G.splitNames($('santa-names').value)).names;
   }
 
   function refreshSantaNames() {
@@ -185,7 +185,7 @@
 
   function doDraw() {
     showError('santa-error', null);
-    var cleaned = G.cleanNames($('santa-names').value.split('\n'));
+    var cleaned = G.cleanNames(G.splitNames($('santa-names').value));
     if (cleaned.errors.length) { showError('santa-error', cleaned.errors[0]); $('santa-names').focus(); return false; }
     var res = G.drawSecretSanta(cleaned.names, santa.exclusions);
     if (!res.ok) { showError('santa-error', res.reason); return false; }
@@ -241,7 +241,7 @@
     return 'Hi ' + giver + '! Here is your Secret Santa' + (ev ? ' for ' + ev : '') + '. Open it when nobody is looking: ' + url;
   }
 
-  function markSent(giver) { santa.sent[giver] = true; saveSanta(); renderLinks(); }
+  function markSent(giver, value) { santa.sent[giver] = value !== false; saveSanta(); renderLinks(); }
 
   function renderLinks() {
     var ul = $('link-list');
@@ -267,6 +267,13 @@
           }
         }) : null
       ]);
+      var box = el('input', {
+        type: 'checkbox', 'aria-label': 'Link sent to ' + l.giver,
+        onchange: function (ev) { markSent(l.giver, ev.target.checked); }
+      });
+      box.checked = !!santa.sent[l.giver];
+      var tick = el('label', { class: 'sent-tick' }, [box, 'Sent']);
+      btns.insertBefore(tick, btns.firstChild);
       ul.appendChild(el('li', { class: santa.sent[l.giver] ? 'sent' : '' }, [el('span', { class: 'who', text: l.giver }), btns]));
     });
   }
@@ -372,7 +379,7 @@
     var raw = input.value;
     if (!raw.trim()) { input.focus(); return; }
     // Allow pasting several names separated by commas or new lines.
-    var incoming = raw.split(/[\n,]/);
+    var incoming = G.splitNames(raw);
     var cleaned = G.cleanNames(split.p.concat(incoming));
     if (cleaned.errors.length) { showError('person-error', cleaned.errors[0]); return; }
     if (cleaned.names.length > MAX_PEOPLE) { showError('person-error', 'Up to ' + MAX_PEOPLE + ' people per split.'); return; }

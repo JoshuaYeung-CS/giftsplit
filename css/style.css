@@ -212,7 +212,9 @@ details.sub summary { cursor: pointer; font-weight: 600; min-height: 32px; }
 .link-list li:last-child, .expense-list li:last-child { border-bottom: 0; }
 .link-list .who { font-weight: 700; }
 .link-list .btns { display: flex; gap: 6px; }
-.link-list li.sent .who::after { content: " ✓ copied"; color: var(--pine); font-weight: 600; font-size: .85rem; }
+.link-list .btns { align-items: center; }
+.link-list .sent-tick { display: inline-flex; align-items: center; gap: 4px; font-size: .85rem; color: var(--muted, inherit); cursor: pointer; margin-right: 4px; }
+.link-list li.sent .who::after { content: " ✓ sent"; color: var(--pine); font-weight: 600; font-size: .85rem; }
 
 .expense-list li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "main amt" "main del"; column-gap: 12px; row-gap: 0; align-items: center; }
 .expense-list .exp-main { grid-area: main; min-width: 0; }

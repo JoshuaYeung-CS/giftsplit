@@ -56,6 +56,11 @@
   }
 
   // Returns { names, errors } where names are cleaned and deduplicated-checked.
+  /* Split a pasted roster into names: one per line, or separated by commas or semicolons. */
+  function splitNames(text) {
+    return String(text == null ? '' : text).split(/[\n,;]/);
+  }
+
   function cleanNames(list) {
     var names = [];
     var seen = Object.create(null);
@@ -389,6 +394,7 @@
     cryptoRandomInt: cryptoRandomInt,
     shuffle: shuffle,
     seededRandom: seededRandom,
+    splitNames: splitNames,
     cleanNames: cleanNames,
     nameKey: nameKey,
     drawSecretSanta: drawSecretSanta,

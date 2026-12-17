@@ -1,5 +1,5 @@
 /* Offline support: network first, cached copy when offline. */
-var CACHE = 'giftsplit-v1';
+var CACHE = 'giftsplit-v2';
 var ASSETS = ['./', 'index.html', 'css/style.css', 'js/logic.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', function (event) {
