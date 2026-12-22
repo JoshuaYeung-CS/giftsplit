@@ -205,3 +205,46 @@ test('splitNames accepts lines, commas and semicolons', () => {
   assert.deepEqual(G.splitNames(''), ['']);
   assert.deepEqual(G.cleanNames(G.splitNames(null)).names, []);
 });
+
+test('a keep-apart pair survives its name being retyped, and the draw still respects it', () => {
+  const pairs = [['Ava', 'Ben']];
+  const typed = (text) => G.cleanNames(G.splitNames(text)).names;
+  const active = (text) => G.pairStatus(pairs, typed(text)).map((s) => s.active);
+
+  assert.deepEqual(active('Ava, Ben, Cy, Dee'), [true]);
+  assert.deepEqual(active('Ava, Be, Cy, Dee'), [false]);
+  assert.deepEqual(active('ava, BEN, Cy, Dee'), [true]);
+  assert.deepEqual(pairs, [['Ava', 'Ben']]);
+
+  const kept = G.pairStatus(pairs, typed('Ava, Be, Cy, Dee')).map((s) => s.pair);
+  for (let seed = 0; seed < 200; seed++) {
+    const res = G.drawSecretSanta(typed('Ava, Ben, Cy, Dee'), kept, { rand: G.seededRandom(seed) });
+    assert.ok(res.ok);
+    res.pairs.forEach((p) => assert.notEqual([p.giver, p.receiver].sort().join(), 'Ava,Ben'));
+  }
+});
+
+test('the only person who owes for an expense cannot be removed, and nothing changes', () => {
+  const split = { p: ['Ava', 'Ben', 'Cy'], x: [{ w: 'Scarf', a: 2000, by: 0, s: [1] }, { w: 'Tea', a: 900, by: 0, s: [0, 1, 2] }] };
+  const before = JSON.stringify(split);
+  const res = G.removeFromSplit(split, 1);
+  assert.equal(res.ok, false);
+  assert.match(res.reason, /Ben is the only one who owes for 1 expense\. Delete it first/);
+  assert.match(G.removeFromSplit(split, 0).reason, /Ava paid for 2 expenses/);
+  assert.equal(JSON.stringify(split), before);
+});
+
+test('someone who shares an expense with only its payer cannot be removed either', () => {
+  const split = { p: ['Ava', 'Ben', 'Cy'], x: [{ w: 'Scarf', a: 2000, by: 0, s: [0, 1] }] };
+  assert.match(G.removeFromSplit(split, 1).reason, /Ben is the only one who owes for 1 expense/);
+  assert.equal(G.removeFromSplit(split, 2).ok, true); // not on it, so nothing changes hands
+});
+
+test('removing someone who only shares re-splits and renumbers', () => {
+  const split = { p: ['Ava', 'Ben', 'Cy'], x: [{ w: 'Tea', a: 900, by: 2, s: [0, 1, 2] }] };
+  const res = G.removeFromSplit(split, 0);
+  assert.deepEqual(res.p, ['Ben', 'Cy']);
+  assert.deepEqual(res.x, [{ w: 'Tea', a: 900, by: 1, s: [0, 1] }]);
+  const owed = res.x.map((e) => ({ amount: e.a, paidBy: e.by, split: e.s }));
+  assert.deepEqual(G.computeBalances(res.p, owed), [-450, 450]);
+});

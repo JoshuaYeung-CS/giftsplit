@@ -79,6 +79,17 @@
 
   /* ---------- Secret Santa draw ---------- */
 
+  /**
+   * The "keep apart" pairs with whether each applies to the names on the list right now. Nothing is
+   * dropped: a name being retyped is missing for a moment, and its pair has to come back with it.
+   */
+  function pairStatus(pairs, names) {
+    var keys = names.map(nameKey);
+    return pairs.map(function (p) {
+      return { pair: p, active: keys.indexOf(nameKey(p[0])) !== -1 && keys.indexOf(nameKey(p[1])) !== -1 };
+    });
+  }
+
   /*
    * names: array of unique names.
    * exclusions: array of [a, b] pairs that must not give to each other
@@ -227,6 +238,35 @@
       split.forEach(function (i, k) { bal[i] -= share + (k < extra ? 1 : 0); });
     });
     return bal;
+  }
+
+  /**
+   * Take person i out of a split ({ p: names, x: expenses }). Shared expenses are split again between
+   * the people left. Refused while the person paid for something or is the only one sharing an expense,
+   * because either would make money somebody is owed disappear. The split passed in is not changed.
+   */
+  function removeFromSplit(split, i) {
+    var name = split.p[i];
+    function count(n) { return n + (n === 1 ? ' expense' : ' expenses'); }
+    var paid = split.x.filter(function (e) { return e.by === i; }).length;
+    if (paid) return { ok: false, reason: name + ' paid for ' + count(paid) + '. Delete those first.' };
+    // Without this person nobody would owe the payer anything, and the debt would silently vanish.
+    var alone = split.x.filter(function (e) {
+      return e.s.indexOf(i) >= 0 && e.s.every(function (v) { return v === i || v === e.by; });
+    }).length;
+    if (alone) {
+      return { ok: false, reason: name + ' is the only one who owes for ' + count(alone) + '. Delete ' + (alone === 1 ? 'it' : 'those') + ' first.' };
+    }
+    return {
+      ok: true,
+      p: split.p.filter(function (_, k) { return k !== i; }),
+      x: split.x.map(function (e) {
+        return {
+          w: e.w, a: e.a, by: e.by > i ? e.by - 1 : e.by,
+          s: e.s.filter(function (v) { return v !== i; }).map(function (v) { return v > i ? v - 1 : v; })
+        };
+      })
+    };
   }
 
   /*
@@ -397,10 +437,12 @@
     splitNames: splitNames,
     cleanNames: cleanNames,
     nameKey: nameKey,
+    pairStatus: pairStatus,
     drawSecretSanta: drawSecretSanta,
     hasSwap: hasSwap,
     parseCents: parseCents,
     computeBalances: computeBalances,
+    removeFromSplit: removeFromSplit,
     settleUp: settleUp,
     greedySettle: greedySettle,
     EXACT_LIMIT: EXACT_LIMIT,

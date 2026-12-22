@@ -128,11 +128,6 @@
   function refreshSantaNames() {
     var names = currentNames();
     $('santa-count').textContent = names.length + (names.length === 1 ? ' person' : ' people');
-    var keys = names.map(G.nameKey);
-    // drop exclusions that refer to removed names
-    santa.exclusions = santa.exclusions.filter(function (p) {
-      return keys.indexOf(G.nameKey(p[0])) !== -1 && keys.indexOf(G.nameKey(p[1])) !== -1;
-    });
     ['ex-a', 'ex-b'].forEach(function (id, k) {
       var sel = $(id);
       var prev = sel.value;
@@ -148,9 +143,10 @@
   function renderExclusions() {
     var ul = $('ex-list');
     ul.textContent = '';
-    santa.exclusions.forEach(function (p, i) {
+    G.pairStatus(santa.exclusions, currentNames()).forEach(function (status, i) {
+      var p = status.pair;
       ul.appendChild(el('li', null, [
-        p[0] + ' & ' + p[1],
+        p[0] + ' & ' + p[1] + (status.active ? '' : ' (not used: a name is not on the list)'),
         el('button', {
           type: 'button', 'aria-label': 'Remove pair ' + p[0] + ' and ' + p[1], text: '×',
           onclick: function () { santa.exclusions.splice(i, 1); saveSanta(); renderExclusions(); }
@@ -395,18 +391,11 @@
   var pendingChecked = {};
 
   function removePerson(i) {
-    var name = split.p[i];
-    var paid = split.x.filter(function (e) { return e.by === i; }).length;
-    if (paid) { showError('person-error', name + ' paid for ' + paid + (paid === 1 ? ' expense' : ' expenses') + '. Delete those first.'); return; }
+    var res = G.removeFromSplit(split, i);
+    if (!res.ok) { showError('person-error', res.reason); return; }
     showError('person-error', null);
-    var x = [];
-    split.x.forEach(function (e) {
-      var s = e.s.filter(function (v) { return v !== i; }).map(function (v) { return v > i ? v - 1 : v; });
-      if (!s.length) return;
-      x.push({ w: e.w, a: e.a, by: e.by > i ? e.by - 1 : e.by, s: s });
-    });
-    split.p.splice(i, 1);
-    split.x = x;
+    split.p = res.p;
+    split.x = res.x;
     saveSplit();
     renderSplit();
   }
